@@ -1,7 +1,7 @@
 ---
 name: Semantic Pull Request
 on:
-  pull_request_target:  # zizmor: ignore[dangerous-triggers]
+  pull_request:
     types:
       - opened
       - edited
@@ -22,7 +22,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - uses: marocchino/sticky-pull-request-comment@0ea0beb66eb9baf113663a64ec522f60e49231c0  # v3.0.4
-        if: always() && (steps.lint_pr_title.outputs.error_message != null)
+        if: always() && steps.lint_pr_title.outputs.error_message != null && !github.event.pull_request.head.repo.fork
         with:
           header: pr-title-lint-error
           message: |
@@ -34,7 +34,7 @@ jobs:
             ${{ steps.lint_pr_title.outputs.error_message }}
             ```
 
-      - if: ${{ steps.lint_pr_title.outputs.error_message == null }}
+      - if: steps.lint_pr_title.outputs.error_message == null && !github.event.pull_request.head.repo.fork
         uses: marocchino/sticky-pull-request-comment@0ea0beb66eb9baf113663a64ec522f60e49231c0  # v3.0.4
         with:
           header: pr-title-lint-error
